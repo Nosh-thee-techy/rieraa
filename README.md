@@ -39,20 +39,28 @@ npm run build
 
 ## Live product links
 
-Edit `.env.local` (copy from `.env.example`). The app reads them in `src/config/deployments.ts`.
+The live product addresses and the public repository addresses are built into `src/config/deployments.ts`, so the **Launch** and **View repository** buttons work locally and on every deploy with no environment setup:
+
+| Product | Launch address | Repository |
+| --- | --- | --- |
+| ALMA | https://alma-safe.vercel.app/ | https://github.com/Nosh-thee-techy/ALMA |
+| ELMA | https://elma-gold.vercel.app/ | https://github.com/Nosh-thee-techy/ELMA |
+| Aetheris | https://aetheris-ashen.vercel.app/ | https://github.com/Nosh-thee-techy/aetheris |
+
+To point a link somewhere else, set its variable in `.env.local` (copy from `.env.example`) or in the Vercel project, then redeploy so the value is baked into the build:
 
 ```bash
-NEXT_PUBLIC_ALMA_DEPLOY_URL=https://your-alma-host
-NEXT_PUBLIC_ALMA_REPO_URL=https://github.com/your-org/alma
-NEXT_PUBLIC_ELMA_DEPLOY_URL=https://your-elma-host
-NEXT_PUBLIC_ELMA_REPO_URL=https://github.com/your-org/elma
-NEXT_PUBLIC_AETHERIS_DEPLOY_URL=https://your-aetheris-host
-NEXT_PUBLIC_AETHERIS_REPO_URL=https://github.com/your-org/aetheris
+NEXT_PUBLIC_ALMA_DEPLOY_URL=
+NEXT_PUBLIC_ALMA_REPO_URL=
+NEXT_PUBLIC_ELMA_DEPLOY_URL=
+NEXT_PUBLIC_ELMA_REPO_URL=
+NEXT_PUBLIC_AETHERIS_DEPLOY_URL=
+NEXT_PUBLIC_AETHERIS_REPO_URL=
 ```
 
-If a variable is missing, the hub uses a placeholder (`https://alma-app.example.com` and the matching repo placeholder) and badges that link as a placeholder. Set the same variables in the Vercel project before a production deploy, then redeploy so the public values are baked into the build.
+A value that is not an `http(s)` address, or that is a placeholder such as `example.com` or `github.com/example`, is ignored and the built-in address is used. Nothing on the site links to a placeholder.
 
-Product cards, page headers, and the deploy banners all use `src/config/deployments.ts`.
+Product chapters on the hub, the product page headers, and `/api/products` all read `src/config/deployments.ts`. Each link has a status, shown as a badge on the page and returned as `deployStatus` and `repoStatus` by the API: `live` when it has a real address, `unset` when there is none. A product whose built-in repository is set to `null` in that file, with no override, shows no repository button.
 
 ## Proof items
 
@@ -94,7 +102,7 @@ The repo includes `vercel.json` and `next.config.ts` (`cacheComponents` and `par
 
 1. Push this project to GitHub.
 2. In Vercel, import the repository. Framework preset: Next.js.
-3. Add the `NEXT_PUBLIC_*` variables above, plus the optional avatar variables if you use them.
+3. No variables are required. Add a `NEXT_PUBLIC_*` variable above only to override a launch or repository address, plus the optional avatar variables if you use them.
 4. Deploy. `npm run build` is the production build.
 
 **Vercel CLI**
@@ -104,7 +112,7 @@ npx vercel
 npx vercel --prod
 ```
 
-Set the environment variables in the Vercel project or pass them for the production environment before `vercel --prod`. After changing a `NEXT_PUBLIC_` value, redeploy.
+The hub deploys with no environment variables. If you do set one, set it in the Vercel project or pass it for the production environment before `vercel --prod`, and redeploy after changing a `NEXT_PUBLIC_` value.
 
 `GET /api/health` should return `{ "ok": true, "database": "none" }`.
 

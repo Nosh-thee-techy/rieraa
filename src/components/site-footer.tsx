@@ -64,8 +64,8 @@ export function SiteFooter() {
 
         <div className="fine muted mt-12 grid gap-3 border-t border-rule pt-6 md:grid-cols-2">
           <p>
-            Product links stay labeled as placeholders until their addresses are set. Prototype screens stay distinct
-            from the hackathon and GHACOF74 milestones.
+            Launch buttons open each product at its own address, in a new tab. Prototype screens stay distinct from
+            the hackathon and GHACOF74 milestones.
           </p>
           <p className="md:text-right">
             Photographs and satellite images are illustrative and credited. Names of programmes and satellites are

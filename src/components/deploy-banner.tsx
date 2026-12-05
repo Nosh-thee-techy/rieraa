@@ -4,17 +4,20 @@ import { deploymentStatusLabel, deployments, type DeploymentStatus } from "@/con
 import { evidenceByIds, getProduct, type ProductSlug } from "@/data/ecosystem";
 
 function StatusBadge({ status, kind }: { status: DeploymentStatus; kind: "deploy" | "repo" }) {
-  const configured = status === "configured";
-  const Icon = configured ? CircleCheck : CircleDashed;
+  const live = status === "live";
+  const Icon = live ? CircleCheck : CircleDashed;
   return (
-    <span className="badge" data-tone={configured ? "ok" : "quiet"}>
+    <span className="badge" data-tone={live ? "ok" : "quiet"}>
       <Icon size={12} aria-hidden="true" />
       {deploymentStatusLabel(status, kind)}
     </span>
   );
 }
 
-/** Launch and repository links for one product, with their honest status beside them. */
+/**
+ * Launch and repository links for one product, with their honest status beside them.
+ * The repository button is left out for a product that has no repository address.
+ */
 export function LaunchActions({ slug, className }: { slug: ProductSlug; className?: string }) {
   const product = getProduct(slug);
   const deployment = deployments[slug];
@@ -27,11 +30,13 @@ export function LaunchActions({ slug, className }: { slug: ProductSlug; classNam
           <ArrowUpRight size={18} className="nudge" aria-hidden="true" />
           <span className="sr-only">(opens in a new tab)</span>
         </a>
-        <a className="btn btn-ghost" href={deployment.repoUrl} target="_blank" rel="noopener noreferrer">
-          <CodeXml size={18} aria-hidden="true" />
-          View repository
-          <span className="sr-only">(opens in a new tab)</span>
-        </a>
+        {deployment.repoUrl ? (
+          <a className="btn btn-ghost" href={deployment.repoUrl} target="_blank" rel="noopener noreferrer">
+            <CodeXml size={18} aria-hidden="true" />
+            View repository
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        ) : null}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         <StatusBadge status={deployment.deployStatus} kind="deploy" />
