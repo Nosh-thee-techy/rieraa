@@ -1,29 +1,59 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { Mark } from "@/components/brand/marks";
+import { LoopDiagram } from "@/components/diagrams";
 import { intertwine, type ProductSlug } from "@/data/ecosystem";
 
 export function IntertwineChapters() {
   return (
-    <section id="intertwine" className="border-t border-line" aria-labelledby="intertwine-title">
-      <div className="mx-auto max-w-6xl px-5 py-16">
-        <p className="kicker">How the systems meet</p>
-        <h2 id="intertwine-title" className="mt-3 max-w-3xl font-serif text-4xl leading-tight">
-          How ALMA, ELMA, and Aetheris intertwine
-        </h2>
-        <p className="mt-4 max-w-2xl text-muted">
-          One loop, from preparation, through a check that can be challenged, to a warning people can
-          actually receive. Prototype work and validated milestones stay labeled apart.
-        </p>
-        <ol className="mt-10 border-l border-forest">
-          {intertwine.map((step) => (
-            <li key={step.id} className="py-6 pl-6">
-              <p className="font-mono text-xs tracking-[0.16em] text-forest-bright">
-                {step.index} · {step.lead}
+    <section id="intertwine" className="pad" aria-labelledby="intertwine-title">
+      <div className="shell">
+        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-28">
+              <p className="kicker" data-reveal>
+                How the systems meet
               </p>
-              <h3 className="mt-2 font-serif text-2xl">{step.title}</h3>
-              <p className="mt-2 max-w-3xl leading-7 text-ink">{step.body}</p>
-            </li>
-          ))}
-        </ol>
+              <h2 id="intertwine-title" className="h-section mt-5" data-reveal style={{ "--i": 1 } as React.CSSProperties}>
+                How ALMA, ELMA, and Aetheris intertwine
+              </h2>
+              <p className="muted measure mt-5" data-reveal style={{ "--i": 2 } as React.CSSProperties}>
+                One loop, from preparation, through a check that can be challenged, to a warning people can
+                actually receive. Prototype work and validated milestones stay labeled apart.
+              </p>
+              <div className="mx-auto mt-10 max-w-sm lg:mx-0">
+                <LoopDiagram />
+              </div>
+            </div>
+          </div>
+
+          <ol className="lg:col-span-7">
+            {intertwine.map((step, index) => (
+              <li
+                key={step.id}
+                className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 border-t border-rule py-8 sm:gap-x-10"
+                data-reveal
+                style={{ "--i": index % 2 } as React.CSSProperties}
+              >
+                <p className="numeral-md text-fg-muted" aria-hidden="true">
+                  {step.index}
+                </p>
+                <div>
+                  <p className="label flex flex-wrap items-center gap-2">
+                    <span className="flex items-center gap-1" aria-hidden="true">
+                      {step.products.map((slug) => (
+                        <Mark key={slug} name={slug} size={20} />
+                      ))}
+                    </span>
+                    {step.lead}
+                  </p>
+                  <h3 className="h-sub mt-3">{step.title}</h3>
+                  <p className="measure mt-3">{step.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
@@ -31,33 +61,47 @@ export function IntertwineChapters() {
 
 export function IntertwineSchematic({ emphasis }: { emphasis: ProductSlug }) {
   return (
-    <section className="border-t border-line" aria-label="How this system sits in the loop">
-      <div className="mx-auto max-w-6xl px-5 py-12">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-serif text-2xl">Where this sits in the loop</h2>
-          <Link href="/#intertwine" className="text-sm text-forest">
-            Read the full loop
-          </Link>
+    <section className="on-light pad bg-paper" aria-labelledby="loop-title">
+      <div className="shell grid items-center gap-x-16 gap-y-10 lg:grid-cols-12">
+        <div className="mx-auto w-full max-w-xs lg:col-span-4">
+          <LoopDiagram emphasis={emphasis} />
         </div>
-        <ol className="mt-6 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
-          {intertwine.map((step) => {
-            const role =
-              step.id === "proof" ? "shared" : step.products.includes(emphasis) ? "primary" : "quiet";
-            return (
-              <li
-                key={step.id}
-                className={`p-4 ${role === "primary" ? "bg-forest text-paper" : "bg-card text-ink"} ${
-                  role === "quiet" ? "opacity-70" : ""
-                }`}
-              >
-                <p className={`font-mono text-[0.68rem] tracking-[0.14em] ${role === "primary" ? "text-mist" : "text-muted"}`}>
-                  {step.index} · {role === "primary" ? "This system" : role === "shared" ? "Shared" : "Linked"}
-                </p>
-                <p className="mt-2 font-serif text-lg leading-snug">{step.title}</p>
-              </li>
-            );
-          })}
-        </ol>
+        <div className="lg:col-span-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="loop-title" className="h-sub" data-reveal>
+              Where this sits in the loop
+            </h2>
+            <Link href="/#intertwine" className="link-arrow">
+              Read the full loop
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <ol className="mt-6">
+            {intertwine.map((step, index) => {
+              const role = step.id === "proof" ? "shared" : step.products.includes(emphasis) ? "primary" : "quiet";
+              return (
+                <li
+                  key={step.id}
+                  className="grid grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-4 border-t border-rule py-4 sm:grid-cols-[3rem_minmax(0,1fr)_auto]"
+                  data-reveal
+                  style={{ "--i": index } as React.CSSProperties}
+                >
+                  <span className={`mono text-sm font-medium ${role === "quiet" ? "text-fg-muted" : "text-accent-text"}`}>
+                    {step.index}
+                  </span>
+                  <span className={`font-serif text-xl leading-snug ${role === "quiet" ? "text-fg-muted" : ""}`}>
+                    {step.title}
+                  </span>
+                  <span className="col-start-2 mt-1 sm:col-start-3 sm:mt-0">
+                    <span className="badge" data-tone={role === "primary" ? "accent" : "quiet"}>
+                      {role === "primary" ? "This system" : role === "shared" ? "Shared" : "Linked"}
+                    </span>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </div>
     </section>
   );

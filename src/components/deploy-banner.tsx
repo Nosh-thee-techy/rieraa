@@ -1,44 +1,73 @@
 import Link from "next/link";
-import { deploymentStatusLabel, deployments } from "@/config/deployments";
+import { ArrowUpRight, CircleCheck, CircleDashed, CodeXml, FileCheck2 } from "lucide-react";
+import { deploymentStatusLabel, deployments, type DeploymentStatus } from "@/config/deployments";
 import { evidenceByIds, getProduct, type ProductSlug } from "@/data/ecosystem";
 
-export function DeployBanner({ slug, tone }: { slug: ProductSlug; tone: "forest" | "paper" | "ocean" }) {
+function StatusBadge({ status, kind }: { status: DeploymentStatus; kind: "deploy" | "repo" }) {
+  const configured = status === "configured";
+  const Icon = configured ? CircleCheck : CircleDashed;
+  return (
+    <span className="badge" data-tone={configured ? "ok" : "quiet"}>
+      <Icon size={12} aria-hidden="true" />
+      {deploymentStatusLabel(status, kind)}
+    </span>
+  );
+}
+
+/** Launch and repository links for one product, with their honest status beside them. */
+export function LaunchActions({ slug, className }: { slug: ProductSlug; className?: string }) {
   const product = getProduct(slug);
   const deployment = deployments[slug];
-  const proof = evidenceByIds(product.proofIds);
-  const onDark = tone !== "paper";
 
   return (
-    <section className="deploy-banner" data-tone={tone} aria-label={`${product.name} deployment`}>
-      <div className="flex flex-wrap items-center gap-2">
-        <p className={`font-mono text-[0.68rem] uppercase tracking-[0.14em] ${onDark ? "text-mist" : "text-muted"}`}>
-          {product.name} deploy
-        </p>
-        <span className="badge">{deploymentStatusLabel(deployment.deployStatus, "deploy")}</span>
-        <span className="badge">{deploymentStatusLabel(deployment.repoStatus, "repo")}</span>
+    <div className={className}>
+      <div className="flex flex-wrap gap-3">
+        <a className="btn btn-accent" href={deployment.deployUrl} target="_blank" rel="noopener noreferrer">
+          Launch {product.name}
+          <ArrowUpRight size={18} className="nudge" aria-hidden="true" />
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
+        <a className="btn btn-ghost" href={deployment.repoUrl} target="_blank" rel="noopener noreferrer">
+          <CodeXml size={18} aria-hidden="true" />
+          View repository
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <a className={onDark ? "btn btn-light" : "btn"} href={deployment.deployUrl} target="_blank" rel="noopener noreferrer">
-          Launch Product
-        </a>
-        <a
-          className={onDark ? "btn btn-light" : "btn btn-secondary"}
-          href={deployment.repoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          View Repo
-        </a>
+        <StatusBadge status={deployment.deployStatus} kind="deploy" />
+        <StatusBadge status={deployment.repoStatus} kind="repo" />
       </div>
-      <ul className="mt-4 flex flex-col gap-1 text-sm">
-        {proof.map((item) => (
-          <li key={item.id}>
-            <Link href={`/evidence#${item.id}`} className={onDark ? "text-paper" : "text-ink"}>
-              {item.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
+    </div>
+  );
+}
+
+/** The evidence records behind one product. */
+export function ProofLinks({ slug, className }: { slug: ProductSlug; className?: string }) {
+  const product = getProduct(slug);
+  const proof = evidenceByIds(product.proofIds);
+
+  return (
+    <ul className={`flex flex-col ${className ?? ""}`}>
+      {proof.map((item) => (
+        <li key={item.id} className="border-t border-rule">
+          <Link href={`/evidence#${item.id}`} className="group flex items-start gap-3 py-3 no-underline">
+            <FileCheck2 size={18} className="mt-0.5 flex-none text-accent-text" aria-hidden="true" />
+            <span className="small link">{item.title}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function DeployBanner({ slug }: { slug: ProductSlug }) {
+  const product = getProduct(slug);
+
+  return (
+    <section aria-label={`${product.name} links and proof`}>
+      <LaunchActions slug={slug} />
+      <p className="label mt-8">On the record</p>
+      <ProofLinks slug={slug} className="mt-3" />
     </section>
   );
 }

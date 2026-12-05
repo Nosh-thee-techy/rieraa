@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { TravelMark } from "@/components/page-transition";
+import { productLines } from "@/data/brand";
 import { getProduct, products, type ProductSlug } from "@/data/ecosystem";
 
 export function ProductCrosslinks({ current }: { current: ProductSlug }) {
@@ -6,19 +9,36 @@ export function ProductCrosslinks({ current }: { current: ProductSlug }) {
   const here = getProduct(current);
 
   return (
-    <aside className="border-t border-line bg-paper-deep/40">
-      <div className="mx-auto max-w-6xl px-5 py-12">
-        <p className="kicker">Continue</p>
-        <h2 className="mt-2 font-serif text-3xl">From {here.name} into the rest of the suite</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {others.map((product) => (
-            <Link key={product.slug} href={`/${product.slug}`} className="border border-line bg-card p-5 no-underline">
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">{product.name}</p>
-              <p className="mt-2 font-serif text-2xl text-ink">{product.focus}</p>
-              <p className="mt-2 text-sm leading-6 text-muted">{product.identity}</p>
-            </Link>
-          ))}
-        </div>
+    <aside className="on-light border-t border-line bg-paper-deep" aria-labelledby="continue-title">
+      <div className="shell pad-sm">
+        <p className="kicker" style={{ "--accent-text": "var(--ink)" } as React.CSSProperties}>
+          Continue
+        </p>
+        <h2 id="continue-title" className="h-sub mt-4">
+          From {here.name} into the rest of the suite
+        </h2>
+      </div>
+      <div className="grid border-t border-line md:grid-cols-2">
+        {others.map((product, index) => (
+          <Link
+            key={product.slug}
+            href={`/${product.slug}`}
+            data-product={product.slug}
+            className={`tile tile-fill px-[var(--gutter)] py-10 md:py-14 ${index === 0 ? "border-b border-line md:border-r md:border-b-0" : ""}`}
+          >
+            <div className="flex items-start justify-between gap-6">
+              <TravelMark slug={product.slug} size={56} className="tile-mark" />
+              <ArrowUpRight size={28} className="tile-arrow flex-none" aria-hidden="true" />
+            </div>
+            <p className="label mt-8" style={{ color: "var(--fg-muted)" }}>
+              {productLines[product.slug].verb} · {product.focus}
+            </p>
+            <p className="h-section mt-2">{product.name}</p>
+            <p className="measure mt-3" style={{ color: "var(--fg-muted)" }}>
+              {productLines[product.slug].line}
+            </p>
+          </Link>
+        ))}
       </div>
     </aside>
   );

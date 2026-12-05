@@ -2,6 +2,19 @@
 
 import { useEffect, useState } from "react";
 import {
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  House,
+  MessageSquareText,
+  Pause,
+  Play,
+  TriangleAlert,
+  Waves,
+  type LucideIcon,
+} from "lucide-react";
+import { usePrefersReducedMotion } from "@/components/motion";
+import {
   buildSignLanguagePreview,
   locales,
   signPresets,
@@ -13,24 +26,77 @@ import {
 
 type Speed = "slow" | "steady" | "fast";
 
+const speeds: Speed[] = ["slow", "steady", "fast"];
+
 const speedMultiplier: Record<Speed, number> = {
   slow: 1.55,
   steady: 1,
   fast: 0.62,
 };
 
-function FallbackFigure({ beat, token }: { beat: number; token: string }) {
+const presetIcons: Record<string, LucideIcon> = {
+  "flood-alert": Waves,
+  "shelter-check": House,
+  "ward-update": ClipboardList,
+};
+
+/**
+ * The fallback figure. Its four poses mark the beat of each gloss token so the
+ * timing can be judged. The poses are not signs, and the page says so.
+ */
+function FallbackFigure({
+  beat,
+  token,
+  count,
+  paused,
+}: {
+  beat: number;
+  token: string;
+  count: number;
+  paused: boolean;
+}) {
   return (
-    <div className="avatar-stage" data-beat={beat % 4}>
-      <svg className="avatar-figure" viewBox="0 0 200 230" aria-hidden="true">
-        <circle cx="100" cy="42" r="22" fill="none" stroke="#f4f0e7" strokeWidth="3" />
-        <path d="M100 66 V128" fill="none" stroke="#f4f0e7" strokeWidth="3" />
-        <path d="M100 128 L72 188" fill="none" stroke="#f4f0e7" strokeWidth="3" />
-        <path d="M100 128 L128 188" fill="none" stroke="#f4f0e7" strokeWidth="3" />
-        <path className="avatar-arm arm-l" d="M100 90 L58 118" fill="none" stroke="#d5e4dc" strokeWidth="3" />
-        <path className="avatar-arm arm-r" d="M100 90 L146 112" fill="none" stroke="#d5e4dc" strokeWidth="3" />
+    <div className="avatar-stage" data-beat={beat % 4} data-paused={paused}>
+      <svg
+        className="avatar-figure"
+        viewBox="0 0 200 228"
+        role="img"
+        aria-label="Animated figure that marks the timing of each gloss. It is not a sign-language interpretation."
+        fill="none"
+        stroke="var(--on-dark)"
+        strokeWidth="3.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M100 68v10" />
+        <circle cx="100" cy="44" r="24" fill="var(--night-2)" />
+        <path
+          d="M62 98c0-12 8-20 20-20h36c12 0 20 8 20 20v96c0 8-6 14-14 14H76c-8 0-14-6-14-14z"
+          fill="var(--night-2)"
+        />
+        <g className="avatar-arm upper-l">
+          <path d="M74 96 58 138" />
+          <g className="avatar-arm fore-l">
+            <path d="M58 138 52 178" />
+            <circle cx="52" cy="180" r="9" fill="var(--sun)" stroke="none" />
+          </g>
+        </g>
+        <g className="avatar-arm upper-r">
+          <path d="M126 96l16 42" />
+          <g className="avatar-arm fore-r">
+            <path d="M142 138l6 40" />
+            <circle cx="148" cy="180" r="9" fill="var(--sun)" stroke="none" />
+          </g>
+        </g>
       </svg>
-      <p className="px-4 pb-4 text-center font-mono text-sm tracking-[0.14em]">{token || "READY"}</p>
+      <p key={token} className="avatar-token" aria-hidden="true">
+        {token || "READY"}
+      </p>
+      <div className="beat-track" aria-hidden="true">
+        {Array.from({ length: count }, (_, index) => (
+          <span key={index} data-state={index < beat ? "done" : index === beat ? "current" : "todo"} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -52,6 +118,12 @@ export function SignLanguageStudio({
   const [preview, setPreview] = useState<SignLanguagePreview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  // The loop starts on its own unless the visitor asked for reduced motion.
+  // Either way, the pause control below always wins.
+  const reducedMotion = usePrefersReducedMotion();
+  const [playChoice, setPlayChoice] = useState<boolean | null>(null);
+  const playing = playChoice ?? !reducedMotion;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -94,18 +166,21 @@ export function SignLanguageStudio({
     };
   }, [text, urgency, locale]);
 
+  const tokens = preview?.glossTokens ?? [];
+  const beatIndex = tokens.length > 0 ? beat % tokens.length : 0;
+  const active = tokens[beatIndex];
+  const media = preview?.playback.externalMediaUrl;
+
   useEffect(() => {
-    if (!preview || preview.glossTokens.length === 0) return;
-    const token = preview.glossTokens[beat] ?? preview.glossTokens[0];
+    if (!playing || !preview || preview.glossTokens.length === 0) return;
+    const count = preview.glossTokens.length;
+    const token = preview.glossTokens[beat % count];
     const delay = Math.max(280, token.holdMs * speedMultiplier[speed]);
     const timer = setTimeout(() => {
-      setBeat((current) => (current + 1) % preview.glossTokens.length);
+      setBeat((current) => (current + 1) % count);
     }, delay);
     return () => clearTimeout(timer);
-  }, [preview, beat, speed]);
-
-  const active = preview?.glossTokens[beat] ?? preview?.glossTokens[0];
-  const media = preview?.playback.externalMediaUrl;
+  }, [preview, beat, speed, playing]);
 
   function applyPreset(id: string) {
     const preset = signPresets.find((item) => item.id === id);
@@ -115,70 +190,146 @@ export function SignLanguageStudio({
     setDraft("");
   }
 
+  function step(direction: 1 | -1) {
+    if (tokens.length === 0) return;
+    setBeat((current) => (((current % tokens.length) + direction + tokens.length) % tokens.length));
+  }
+
   const stacked = mode !== "full";
+  const speedIndex = speeds.indexOf(speed);
 
   return (
-    <div className={stacked ? "border border-line bg-card" : "grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]"}>
-      <div className={stacked ? "" : "order-2 lg:order-1"}>
-        <div className="avatar-slot" data-avatar-slot="video-webgl-sdk">
-          {media ? (
-            <video className="h-full min-h-60 w-full bg-black" src={media} controls playsInline />
+    <div className={stacked ? "" : "grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(17rem,0.8fr)]"}>
+      <div>
+        <div className="on-night overflow-hidden rounded-[4px]">
+          <div className="avatar-slot" data-avatar-slot="video-webgl-sdk">
+            {media ? (
+              <video className="h-full min-h-60 w-full bg-black" src={media} controls playsInline />
+            ) : (
+              <FallbackFigure beat={beatIndex} token={active?.gloss ?? ""} count={tokens.length} paused={!playing} />
+            )}
+          </div>
+
+          {media ? null : (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule px-3 py-3">
+              <div className="flex items-center gap-2">
+                <button type="button" className="icon-btn" aria-label="Previous gloss" onClick={() => step(-1)}>
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label={playing ? "Pause the signing loop" : "Play the signing loop"}
+                  aria-pressed={!playing}
+                  onClick={() => setPlayChoice(!playing)}
+                >
+                  {playing ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
+                </button>
+                <button type="button" className="icon-btn" aria-label="Next gloss" onClick={() => step(1)}>
+                  <ChevronRight size={20} aria-hidden="true" />
+                </button>
+              </div>
+              <div
+                className="seg"
+                role="group"
+                aria-label="Signing speed"
+                style={
+                  {
+                    "--seg-count": speeds.length,
+                    "--seg-index": speedIndex,
+                    "--seg-thumb": "var(--on-dark)",
+                    "--seg-on": "var(--night)",
+                  } as React.CSSProperties
+                }
+              >
+                <span className="seg-thumb" aria-hidden="true" />
+                {speeds.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    className="capitalize"
+                    style={{ minHeight: "2.25rem", paddingInline: "0.7rem", fontSize: "0.8125rem" }}
+                    aria-pressed={speed === option}
+                    onClick={() => setSpeed(option)}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {preview ? (
+            <div
+              role="status"
+              className="flex items-start gap-3 px-4 py-3 text-[1.0625rem] leading-snug font-semibold"
+              style={{
+                background: preview.playback.highContrast.background,
+                color: preview.playback.highContrast.foreground,
+              }}
+            >
+              <TriangleAlert size={20} className="mt-0.5 flex-none" aria-hidden="true" />
+              {preview.alertSummary}
+            </div>
           ) : (
-            <FallbackFigure beat={beat} token={active?.gloss ?? ""} />
+            <div className="px-4 py-3 text-[1.0625rem] leading-snug text-fg-muted">Building the gloss preview</div>
           )}
         </div>
-        <p className="border-x border-b border-line px-3 py-2 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted">
+
+        <p className="label mt-3">
           {media ? "External media in the avatar slot" : "Fallback animator · slot ready for video, WebGL, or an avatar SDK"}
           {pending ? " · updating" : ""}
         </p>
-        {preview ? (
-          <div
-            className="px-4 py-3 text-sm leading-6"
-            style={{
-              background: preview.playback.highContrast.background,
-              color: preview.playback.highContrast.foreground,
-            }}
-          >
-            {preview.alertSummary}
-          </div>
-        ) : null}
-        <div className="flex flex-wrap gap-2 border-x border-b border-line p-3" aria-live="polite">
-          {preview?.glossTokens.map((token, index) => (
-            <span key={token.id} className="gloss-chip" data-active={index === beat}>
+
+        <ol className="mt-4 flex flex-wrap gap-2" aria-label="Gloss sequence">
+          {tokens.map((token, index) => (
+            <li
+              key={token.id}
+              className="gloss-chip"
+              data-active={index === beatIndex}
+              aria-current={index === beatIndex ? "step" : undefined}
+            >
               {token.gloss}
-              <span className="mt-1 block font-sans text-[0.68rem] normal-case tracking-normal opacity-80">
-                {token.caption}
-              </span>
-            </span>
+              <small>{token.caption}</small>
+            </li>
           ))}
-        </div>
+        </ol>
+
         {active ? (
-          <p className="border-x border-b border-line px-3 py-2 text-sm">
-            Caption: <span className="font-medium">{active.caption}</span>
-            {preview ? <span className="text-muted"> — {preview.text}</span> : null}
+          <p className="small mt-4 border-t border-rule pt-4">
+            <span className="label mr-2">Caption</span>
+            <span className="font-semibold">{active.caption}</span>
+            {preview ? <span className="muted"> — {preview.text}</span> : null}
           </p>
         ) : null}
-        {error ? <p className="border-x border-b border-line px-3 py-2 text-sm text-clay">{error}</p> : null}
-        {preview ? <p className="px-3 py-2 text-xs leading-5 text-muted">{preview.playback.note}</p> : null}
+        {error ? (
+          <p className="small mt-3 flex items-start gap-2 text-danger" role="alert">
+            <TriangleAlert size={16} className="mt-1 flex-none" aria-hidden="true" />
+            {error}
+          </p>
+        ) : null}
+        {preview ? <p className="fine muted mt-3">{preview.playback.note}</p> : null}
       </div>
 
-      <div className={`flex flex-col gap-4 ${stacked ? "border-t border-line p-4" : ""}`}>
+      <div className={`flex flex-col gap-6 ${stacked ? "mt-6 border-t border-rule pt-6" : ""}`}>
         <div>
-          <p className="kicker">Scripts</p>
-          <div className="mt-2 flex flex-col gap-2">
-            {signPresets.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => applyPreset(preset.id)}
-                className={`border px-3 py-2 text-left text-sm ${
-                  text === preset.text ? "border-forest bg-forest text-paper" : "border-line bg-card"
-                }`}
-                aria-pressed={text === preset.text}
-              >
-                {preset.title}
-              </button>
-            ))}
+          <p className="label">Scripts</p>
+          <div className="mt-3 flex flex-col gap-2">
+            {signPresets.map((preset) => {
+              const Icon = presetIcons[preset.id] ?? MessageSquareText;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyPreset(preset.id)}
+                  className="preset"
+                  aria-pressed={text === preset.text}
+                >
+                  <Icon size={18} className="flex-none" aria-hidden="true" />
+                  {preset.title}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -191,7 +342,7 @@ export function SignLanguageStudio({
               setText(draft.trim());
             }}
           >
-            <label htmlFor={`sign-custom-${mode}`} className="text-sm">
+            <label htmlFor={`sign-custom-${mode}`} className="label">
               Custom text
             </label>
             <textarea
@@ -200,38 +351,21 @@ export function SignLanguageStudio({
               onChange={(event) => setDraft(event.target.value)}
               maxLength={500}
               rows={3}
-              className="border border-line bg-card px-3 py-2 text-sm"
+              className="field"
               placeholder="Type an advisory to preview"
             />
-            <button type="submit" className="btn">
+            <button type="submit" className="btn self-start">
               Preview signing
             </button>
           </form>
         ) : null}
 
-        <fieldset className="border border-line p-3">
-          <legend className="px-1 text-sm">Signing speed</legend>
-          <div className="mt-2 flex gap-2">
-            {(["slow", "steady", "fast"] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                className={`border px-2 py-1 text-sm capitalize ${speed === option ? "border-ink bg-ink text-paper" : "border-line"}`}
-                aria-pressed={speed === option}
-                onClick={() => setSpeed(option)}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
         {mode === "full" ? (
-          <div className="grid grid-cols-2 gap-2">
-            <label className="text-sm">
+          <div className="grid grid-cols-2 gap-3">
+            <label className="label flex flex-col gap-2">
               Urgency
               <select
-                className="mt-1 w-full border border-line bg-card px-2 py-2"
+                className="field font-sans text-base normal-case tracking-normal"
                 value={urgency}
                 onChange={(event) => setUrgency(event.target.value as Urgency)}
               >
@@ -242,10 +376,10 @@ export function SignLanguageStudio({
                 ))}
               </select>
             </label>
-            <label className="text-sm">
+            <label className="label flex flex-col gap-2">
               Locale
               <select
-                className="mt-1 w-full border border-line bg-card px-2 py-2"
+                className="field font-sans text-base normal-case tracking-normal"
                 value={locale}
                 onChange={(event) => setLocale(event.target.value as Locale)}
               >
