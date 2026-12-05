@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Logo, Mark } from "@/components/brand/marks";
+import { ContactLinks } from "@/components/contact-links";
+import { contact } from "@/config/contact";
 import { brand, productLines } from "@/data/brand";
 import { products } from "@/data/ecosystem";
 
@@ -62,7 +64,14 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="fine muted mt-12 grid gap-3 border-t border-rule pt-6 md:grid-cols-2">
+        <section aria-labelledby="footer-contact" className="mt-12 border-t border-rule pt-8">
+          <h2 id="footer-contact" className="label">
+            Contact {contact.name}
+          </h2>
+          <ContactLinks variant="compact" className="mt-5" />
+        </section>
+
+        <div className="fine muted mt-10 grid gap-3 border-t border-rule pt-6 md:grid-cols-2">
           <p>
             Launch buttons open each product at its own address, in a new tab. Prototype screens stay distinct from
             the hackathon and GHACOF74 milestones.

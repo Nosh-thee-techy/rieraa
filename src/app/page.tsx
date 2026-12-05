@@ -11,12 +11,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Mark } from "@/components/brand/marks";
+import { ContactLinks } from "@/components/contact-links";
 import { LaunchActions, ProofLinks } from "@/components/deploy-banner";
 import { BleedImage, FigureCaption } from "@/components/figure";
 import { IntertwineChapters } from "@/components/intertwine";
 import { CountUp } from "@/components/motion";
 import { PageTransition, TravelMark } from "@/components/page-transition";
 import { SignAvatarButton } from "@/components/sign-avatar-provider";
+import { contact } from "@/config/contact";
 import { brand, productLines } from "@/data/brand";
 import { imageCredits } from "@/data/credits";
 import {
@@ -378,6 +380,27 @@ export default function HomePage() {
       </section>
 
       <IntertwineChapters />
+
+      {/* Get in touch */}
+      <section id="contact" className="on-night bg-night" aria-labelledby="contact-title">
+        <div className="shell pad grid gap-x-16 gap-y-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="kicker" data-reveal>
+              Get in touch
+            </p>
+            <h2 id="contact-title" className="h-section mt-6" data-reveal>
+              Talk to {contact.name}
+            </h2>
+            <p className="lead mt-6 max-w-[38ch] text-fg-muted" data-reveal>
+              ALMA, ELMA, and Aetheris are the work of {contact.name}. Write, call, or connect to ask about any of the
+              three systems.
+            </p>
+          </div>
+          <div className="lg:col-span-7">
+            <ContactLinks variant="rows" />
+          </div>
+        </div>
+      </section>
 
       {/* Proof records per product, closing index */}
       <section className="on-light border-t border-line bg-paper-deep" aria-labelledby="index-title">
