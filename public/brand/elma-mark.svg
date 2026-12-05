@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="ELMA mark"><title>ELMA mark</title>
+  <g fill="none" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 13h30" stroke="#14212a"/>
+    <path d="M9 23h16" stroke="#14212a"/>
+    <circle cx="34" cy="23" r="2.8" fill="#b3591b" stroke="none"/>
+    <path d="M6 37c4-4 8-4 12 0s8 4 12 0 8-4 12 0" stroke="#b3591b"/>
+  </g>
+</svg>

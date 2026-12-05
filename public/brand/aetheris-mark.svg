@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Aetheris mark"><title>Aetheris mark</title>
+  <g fill="none" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 10.88a9 9 0 0 1 0 14.24a9 9 0 0 1 0-14.24z" fill="#2a4a8f" stroke="none"/>
+    <circle cx="18.5" cy="18" r="9" stroke="#14212a"/>
+    <circle cx="29.5" cy="18" r="9" stroke="#14212a"/>
+    <path d="M6 37c4-4 8-4 12 0s8 4 12 0 8-4 12 0" stroke="#2a4a8f"/>
+  </g>
+</svg>

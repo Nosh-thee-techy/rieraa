@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="ALMA mark"><title>ALMA mark</title>
+  <g fill="none" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 25a13 13 0 0 1 26 0" stroke="#14212a"/>
+    <path d="M17 25a7 7 0 0 1 14 0" stroke="#14212a"/>
+    <circle cx="24" cy="25" r="2.6" fill="#1d6b4c" stroke="none"/>
+    <path d="M6 37c4-4 8-4 12 0s8 4 12 0 8-4 12 0" stroke="#1d6b4c"/>
+  </g>
+</svg>
