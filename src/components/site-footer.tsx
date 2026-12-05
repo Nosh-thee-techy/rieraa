@@ -1,34 +1,77 @@
 import Link from "next/link";
+import { Logo, Mark } from "@/components/brand/marks";
+import { brand, productLines } from "@/data/brand";
+import { products } from "@/data/ecosystem";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-line">
-      <div className="mx-auto grid max-w-6xl gap-6 px-5 py-10 sm:grid-cols-2">
-        <div>
-          <p className="font-serif text-xl">ALMA, ELMA, and Aetheris</p>
-          <p className="mt-2 max-w-md text-sm leading-6 text-muted">
-            A proof-backed hub for Blessings Wanjiku. Educate, empower, inform, act, and be proactive.
-            Placeholder product links stay labeled until the environment variables are set. Prototype
-            screens stay distinct from the hackathon and GHACOF74 milestones.
+    <footer className="on-night mt-auto">
+      <div className="shell pad-sm">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <Logo tone="bright" height={36} />
+            <p className="mt-6 max-w-[22ch] font-serif text-[clamp(1.5rem,1.2rem+1.2vw,2.125rem)] leading-[1.15]">
+              {brand.tagline.join(" ")}
+            </p>
+            <p className="small muted mt-5 max-w-md">
+              {brand.descriptor}, by {brand.owner}. {brand.promise}
+            </p>
+          </div>
+
+          <nav aria-label="Systems" className="lg:col-span-3">
+            <p className="label">Systems</p>
+            <ul className="mt-4 flex flex-col gap-3">
+              {products.map((product) => (
+                <li key={product.slug}>
+                  <Link href={`/${product.slug}`} className="group flex items-start gap-3 no-underline">
+                    <Mark name={product.slug} tone="bright" size={24} className="mt-0.5 flex-none" />
+                    <span>
+                      <span className="link font-semibold">{product.name}</span>
+                      <span className="fine muted block">{productLines[product.slug].verb}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Footer" className="lg:col-span-3">
+            <p className="label">On the record</p>
+            <ul className="small mt-4 flex flex-col gap-2.5">
+              <li>
+                <Link href="/evidence" className="link">
+                  Evidence ledger
+                </Link>
+              </li>
+              <li>
+                <Link href="/accessibility" className="link">
+                  Sign language studio
+                </Link>
+              </li>
+              <li>
+                <Link href="/#intertwine" className="link">
+                  How the systems connect
+                </Link>
+              </li>
+              <li>
+                <Link href="/credits" className="link">
+                  Image and type credits
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div className="fine muted mt-12 grid gap-3 border-t border-rule pt-6 md:grid-cols-2">
+          <p>
+            Product links stay labeled as placeholders until their addresses are set. Prototype screens stay distinct
+            from the hackathon and GHACOF74 milestones.
+          </p>
+          <p className="md:text-right">
+            Photographs and satellite images are illustrative and credited. Names of programmes and satellites are
+            used descriptively; no endorsement is implied.
           </p>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap content-start gap-x-4 gap-y-2 text-sm sm:justify-end">
-          <Link href="/alma" className="text-ink">
-            ALMA
-          </Link>
-          <Link href="/elma" className="text-ink">
-            ELMA
-          </Link>
-          <Link href="/aetheris" className="text-ink">
-            Aetheris
-          </Link>
-          <Link href="/evidence" className="text-ink">
-            Evidence
-          </Link>
-          <Link href="/accessibility" className="text-ink">
-            Sign language
-          </Link>
-        </nav>
       </div>
     </footer>
   );
